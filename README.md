@@ -24,9 +24,9 @@ a partir de uma biblioteca única, com uma IA local que não gasta tokens.
 
 <br/>
 
-[**🌐 Abrir interface**](https://cursor-skills-tau.vercel.app) &nbsp;·&nbsp;
-[**⚡ Instalar**](#-instalação-rápida) &nbsp;·&nbsp;
-[**🏗️ Arquitetura**](docs/ARCHITECTURE.md)
+[**Abrir interface**](https://cursor-skills-tau.vercel.app) &nbsp;·&nbsp;
+[**Instalar**](#instalação-rápida) &nbsp;·&nbsp;
+[**Arquitetura**](docs/ARCHITECTURE.md)
 
 <br/>
 
@@ -36,7 +36,7 @@ a partir de uma biblioteca única, com uma IA local que não gasta tokens.
 
 <br/>
 
-## 🤖 Uma biblioteca, quatro IAs
+## Uma biblioteca, quatro IAs
 
 <div align="center">
 
@@ -48,19 +48,19 @@ Todas seguem o padrão aberto [Agent Skills](https://agentskills.io/specificatio
 
 </div>
 
-## ✨ Destaques
+## Destaques
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 📥 Importação de qualquer lugar
+### Importação de qualquer lugar
 GitHub (repositório, pasta ou arquivo), Git, ZIP, pasta local, `SKILL.md` avulso ou criação manual. Antes de salvar, valida a estrutura e mostra riscos, dependências e duplicatas.
 
 </td>
 <td width="50%" valign="top">
 
-### 🎯 Salvar por IA
+### Salvar por IA
 Escolha em quais IAs usar cada Skill e veja a compatibilidade e as alterações antes de aplicar. O original nunca é alterado: as adaptações são cópias derivadas.
 
 </td>
@@ -68,13 +68,13 @@ Escolha em quais IAs usar cada Skill e veja a compatibilidade e as alterações 
 <tr>
 <td valign="top">
 
-### 🧠 Cursor Intelligence
+### Cursor Intelligence
 Classificação, resumo, tags e recomendações com o Ollama rodando no seu computador. Sem APIs pagas e sem tokens. Sem o Ollama, um classificador por regras assume.
 
 </td>
 <td valign="top">
 
-### 🧭 Smart Skill Router
+### Smart Skill Router
 Modos manual, assistido e automático por projeto. Mantém `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` e as instruções do Copilot atualizados e registra quais Skills foram realmente usadas.
 
 </td>
@@ -82,20 +82,20 @@ Modos manual, assistido e automático por projeto. Mantém `CLAUDE.md`, `AGENTS.
 <tr>
 <td valign="top">
 
-### 📦 Instalação segura
+### Instalação segura
 Instala nas pastas oficiais de cada IA, pessoais ou do projeto. Faz backup antes de substituir, e a remoção só toca no que o Cursor instalou.
 
 </td>
 <td valign="top">
 
-### 📝 Editor com histórico
+### Editor com histórico
 Visualização do Markdown, edição de qualquer arquivo, uma versão nova a cada salvamento, comparação entre versões e restauração.
 
 </td>
 </tr>
 </table>
 
-## 🖼️ Capturas de tela
+## Capturas de tela
 
 | Minhas Skills | Detalhe da Skill |
 |:---:|:---:|
@@ -105,14 +105,14 @@ Visualização do Markdown, edição de qualquer arquivo, uma versão nova a cad
 
 <sub>As capturas usam Skills de exemplo. Os arquivos originais ficam em <a href="docs/images"><code>docs/images</code></a>.</sub>
 
-## 🧩 Princípios
+## Princípios
 
 > **1. O original é sagrado.** Toda adaptação é uma cópia derivada, visível e reversível.<br/>
 > **2. Local primeiro.** Tudo funciona sem conta, sem nuvem e sem IA.<br/>
 > **3. Nada acontece em silêncio.** Alterações, riscos e limitações aparecem antes de serem aplicados.<br/>
 > **4. Recomendado não é comprovado.** A interface diferencia sugestões de uso real.
 
-## ⚡ Instalação rápida
+## Instalação rápida
 
 **No Windows, com dois cliques:** extraia o projeto e abra o `instalar.cmd`. Ele instala o Ollama (se faltar) e as dependências, gera a interface e ativa o início automático com o Windows.
 
@@ -132,7 +132,7 @@ Depois abra **http://127.0.0.1:4317**. O agente local serve a interface e a API,
 **Requisitos:** Windows 11 (também roda em Linux e macOS), Node.js 22.13 ou mais recente e Git, que só é necessário para importar repositórios Git fora do GitHub. O [Ollama](https://ollama.com) com `qwen2.5:3b` (cerca de 2 GB) é opcional.
 
 <details>
-<summary><b>🛠️ Todos os comandos</b></summary>
+<summary><b>Todos os comandos</b></summary>
 <br/>
 
 | Comando | O que faz |
@@ -148,7 +148,7 @@ Depois abra **http://127.0.0.1:4317**. O agente local serve a interface e a API,
 </details>
 
 <details>
-<summary><b>📁 Estrutura do projeto</b></summary>
+<summary><b>Estrutura do projeto</b></summary>
 <br/>
 
 ```
@@ -168,7 +168,7 @@ docs/                  Arquitetura, segurança e limitações
 </details>
 
 <details>
-<summary><b>📋 Tudo o que funciona</b></summary>
+<summary><b>Tudo o que funciona</b></summary>
 <br/>
 
 - **Importação** por URL do GitHub (repositório, pasta ou arquivo), repositório Git (https), ZIP, pasta local, `SKILL.md` avulso, criação manual e Skills já instaladas nas IAs. Repositórios com várias Skills são separados automaticamente.
@@ -182,7 +182,7 @@ docs/                  Arquitetura, segurança e limitações
 </details>
 
 <details>
-<summary><b>☁️ Contas e nuvem (desativadas por enquanto)</b></summary>
+<summary><b>Contas e nuvem (desativadas por enquanto)</b></summary>
 <br/>
 
 Contas (Supabase Auth com RLS) e sincronização incremental na nuvem já estão implementadas, mas ficam **desativadas** no uso individual. Para reativar, descomente as duas linhas de `apps/web/.env` e gere o build de novo. Os tokens da nuvem ficam no navegador; o agente nunca os recebe.
@@ -190,7 +190,7 @@ Contas (Supabase Auth com RLS) e sincronização incremental na nuvem já estão
 </details>
 
 <details>
-<summary><b>📚 Documentação de cada plataforma</b></summary>
+<summary><b>Documentação de cada plataforma</b></summary>
 <br/>
 
 | IA | Pasta pessoal | Pasta no projeto | Documentação |
