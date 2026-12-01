@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="apps/web/public/favicon.svg" width="96" alt="Logo do Cursor" />
+<img src="https://cursor-skills-tau.vercel.app/favicon.svg" width="96" alt="Logo do Cursor" />
 
 # Cursor
 
@@ -30,7 +30,7 @@ a partir de uma biblioteca única, com uma IA local que não gasta tokens.
 
 <br/>
 
-<img src="docs/images/visao-geral.png" alt="Visão geral: Skills salvas, IAs detectadas e atividade recente" width="100%" />
+<img src="https://cursor-skills-tau.vercel.app/readme/visao-geral.png" alt="Visão geral: Skills salvas, IAs detectadas e atividade recente" width="100%" />
 
 </div>
 
@@ -99,11 +99,11 @@ Visualização do Markdown, edição de qualquer arquivo, uma versão nova a cad
 
 | Minhas Skills | Detalhe da Skill |
 |:---:|:---:|
-| <img src="docs/images/biblioteca.png" alt="Biblioteca com filtros, categorias e status por IA" /> | <img src="docs/images/detalhe-da-skill.png" alt="Detalhe de uma Skill com classificação, origem e abas" /> |
+| <img src="https://cursor-skills-tau.vercel.app/readme/biblioteca.png" alt="Biblioteca com filtros, categorias e status por IA" /> | <img src="https://cursor-skills-tau.vercel.app/readme/detalhe-da-skill.png" alt="Detalhe de uma Skill com classificação, origem e abas" /> |
 | **Skill Map** | **Importar Skill** |
-| <img src="docs/images/mapa-de-skills.png" alt="Mapa de Skills com pacote para download" /> | <img src="docs/images/importar.png" alt="Janela de importação por GitHub, Git, ZIP, pasta, SKILL.md ou criação manual" /> |
+| <img src="https://cursor-skills-tau.vercel.app/readme/mapa-de-skills.png" alt="Mapa de Skills com pacote para download" /> | <img src="https://cursor-skills-tau.vercel.app/readme/importar.png" alt="Janela de importação por GitHub, Git, ZIP, pasta, SKILL.md ou criação manual" /> |
 
-<sub>As capturas usam Skills de exemplo.</sub>
+<sub>As capturas usam Skills de exemplo. Os arquivos originais ficam em <a href="docs/images"><code>docs/images</code></a>.</sub>
 
 ## 🧩 Princípios
 
