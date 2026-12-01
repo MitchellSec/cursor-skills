@@ -1,0 +1,18 @@
+{
+  "name": "@cursor/ai-engine",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./rules": "./src/rules.ts",
+    "./similarity": "./src/similarity.ts",
+    "./relations": "./src/relations.ts"
+  },
+  "dependencies": {
+    "@cursor/shared": "*",
+    "@cursor/skill-engine": "*",
+    "zod": "^4.6.6"
+  }
+}

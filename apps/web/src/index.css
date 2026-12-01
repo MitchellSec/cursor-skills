@@ -1,0 +1,247 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Tokens fixados pelo briefing. Tons derivados (hover, sutil, estados) são misturas
+ * desses valores para manter a paleta coesa nos dois temas.
+ */
+:root {
+  --bg: #f7f7f8;
+  --surface: #ffffff;
+  --border: #e4e4e7;
+  --text: #18181b;
+  --muted: #71717a;
+  --accent: #d97757;
+  /* Texto em destaque precisa de 4.5:1 sobre branco: tom escurecido do destaque. */
+  --accent-text: #a8502f;
+  --accent-ink: #1c1009;
+  --accent-soft: color-mix(in oklab, var(--accent) 12%, var(--surface));
+  --hover: color-mix(in oklab, var(--text) 4%, var(--surface));
+  --sunken: color-mix(in oklab, var(--text) 3%, var(--bg));
+  --border-strong: color-mix(in oklab, var(--text) 20%, var(--border));
+  --ok: #2f7d55;
+  --ok-soft: color-mix(in oklab, #2f7d55 12%, var(--surface));
+  --warn: #9a6200;
+  --warn-soft: color-mix(in oklab, #c98a14 16%, var(--surface));
+  --danger: #b4372c;
+  --danger-soft: color-mix(in oklab, #b4372c 11%, var(--surface));
+  --info: #3b5bb5;
+  --info-soft: color-mix(in oklab, #3b5bb5 11%, var(--surface));
+  --shadow-pop: 0 8px 24px -6px rgb(24 24 27 / 0.14), 0 2px 6px -2px rgb(24 24 27 / 0.08);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #101012;
+  --surface: #18181b;
+  --border: #27272a;
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --accent: #d97757;
+  --accent-text: #e48d6f;
+  --accent-ink: #1c1009;
+  --hover: color-mix(in oklab, var(--text) 5%, var(--surface));
+  --sunken: color-mix(in oklab, black 25%, var(--bg));
+  --border-strong: color-mix(in oklab, var(--text) 18%, var(--border));
+  --ok: #5fbf8a;
+  --ok-soft: color-mix(in oklab, #5fbf8a 13%, var(--surface));
+  --warn: #e0b04c;
+  --warn-soft: color-mix(in oklab, #e0b04c 13%, var(--surface));
+  --danger: #ef7a6f;
+  --danger-soft: color-mix(in oklab, #ef7a6f 13%, var(--surface));
+  --info: #8aa4f0;
+  --info-soft: color-mix(in oklab, #8aa4f0 13%, var(--surface));
+  --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 8px -2px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'Cascadia Code', monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-hover: var(--hover);
+  --color-sunken: var(--sunken);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --shadow-pop: var(--shadow-pop);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-bg text-fg font-sans;
+    font-feature-settings: 'ss01', 'cv11';
+    line-height: 1.5;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 30%, transparent);
+    color: var(--text);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  input,
+  textarea,
+  select {
+    caret-color: var(--accent);
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  dialog::backdrop {
+    background: rgb(10 10 12 / 0.45);
+  }
+}
+
+@layer components {
+  .md-preview {
+    @apply text-[0.95rem] leading-relaxed;
+    max-width: 72ch;
+  }
+  .md-preview h1 { @apply text-xl font-semibold mt-6 mb-3; }
+  .md-preview h2 { @apply text-lg font-semibold mt-6 mb-2; }
+  .md-preview h3 { @apply text-base font-semibold mt-5 mb-2; }
+  .md-preview p, .md-preview ul, .md-preview ol, .md-preview table, .md-preview pre { @apply mb-3; }
+  .md-preview ul { @apply list-disc pl-5; }
+  .md-preview ol { @apply list-decimal pl-5; }
+  .md-preview li { @apply mb-1; }
+  .md-preview code { @apply font-mono text-[0.85em] bg-sunken border border-border rounded px-1 py-px; }
+  .md-preview pre { @apply bg-sunken border border-border rounded-md p-3 overflow-x-auto; }
+  .md-preview pre code { @apply bg-transparent border-0 p-0; }
+  .md-preview a { @apply text-accent-text underline; }
+  .md-preview table { @apply w-full text-sm border-collapse; }
+  .md-preview th, .md-preview td { @apply border border-border px-2 py-1 text-left; }
+  .md-preview blockquote { @apply border-l-2 border-border-strong pl-3 text-muted; }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+}
+@keyframes cell-fill {
+  from {
+    transform: scale(0.6);
+    opacity: 0.2;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-pop {
+  animation: pop-in 180ms var(--ease-out-expo);
+}
+.animate-cell {
+  animation: cell-fill 420ms var(--ease-out-expo) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------- Skill Map ------------------------------- */
+/* Cor de categoria: o matiz vem de --h; a luminosidade segue o tema. */
+.map-hue {
+  --cat: oklch(0.56 0.13 var(--h));
+  --cat-soft: color-mix(in oklab, var(--cat) 14%, var(--surface));
+  --cat-line: color-mix(in oklab, var(--cat) 45%, transparent);
+}
+.dark .map-hue {
+  --cat: oklch(0.74 0.12 var(--h));
+  --cat-soft: color-mix(in oklab, var(--cat) 16%, var(--surface));
+}
+.skill-map .react-flow__pane {
+  cursor: grab;
+}
+.skill-map .react-flow__pane.dragging {
+  cursor: grabbing;
+}
+.skill-map .react-flow__node {
+  transition: opacity 160ms ease;
+}
+.skill-map:not(.map-large):not(.map-busy) .react-flow__node:not(.dragging) {
+  transition: transform 420ms var(--ease-out-expo), opacity 160ms ease;
+}
+.skill-map .react-flow__edge-path {
+  transition: opacity 160ms ease, stroke-width 160ms ease;
+}
+.skill-map .react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  top: 50%;
+  left: 50%;
+}
+.skill-map .react-flow__minimap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.skill-map .react-flow__attribution {
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+}
+.skill-map .react-flow__attribution a {
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .skill-map .react-flow__node {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cursor-agent",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["start"],
+      "port": 4317,
+      "url": "http://127.0.0.1:4317"
+    },
+    {
+      "name": "cursor-web-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:web"],
+      "port": 5173
+    }
+  ]
+}

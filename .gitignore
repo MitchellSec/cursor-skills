@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.cursor-home/
+.impeccable/questions/
+.impeccable/review/
+.impeccable/mocks/
+test-results/
+playwright-report/
+dist-vercel/
+.vercel/

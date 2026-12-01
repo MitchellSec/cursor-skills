@@ -1,0 +1,33 @@
+{
+  "name": "cursor-skills",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Cursor — Gerenciador Universal de Skills",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:agent": "npm run dev -w @cursor/agent",
+    "dev:web": "npm run dev -w @cursor/web",
+    "build": "npm run build -w @cursor/web",
+    "start": "npm run start -w @cursor/agent",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck -w @cursor/web",
+    "package:vercel": "node scripts/package.mjs",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2",
+    "fflate": "^0.8.2"
+  }
+}
