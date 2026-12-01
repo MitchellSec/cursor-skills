@@ -9,6 +9,20 @@ Contas e sincronização na nuvem (Supabase) estão implementadas, mas **desativ
 - Interface publicada: https://cursor-skills-tau.vercel.app (conversa com o agente local do seu computador)
 - No Windows, a instalação mais simples é extrair o projeto e dar dois cliques em `instalar.cmd`: ele instala o Ollama (se faltar), as dependências, gera a interface e ativa o início automático com o Windows.
 
+## Capturas de tela
+
+As imagens ficam em [`docs/images`](docs/images) e usam Skills de exemplo.
+
+![Visão geral: Skills salvas, IAs detectadas e atividade recente](docs/images/visao-geral.png)
+
+| Minhas Skills | Detalhe da Skill |
+|---|---|
+| ![Biblioteca com filtros, categorias e status por IA](docs/images/biblioteca.png) | ![Detalhe de uma Skill com classificação, origem e abas](docs/images/detalhe-da-skill.png) |
+
+| Skill Map | Importar Skill |
+|---|---|
+| ![Mapa de Skills com pacote para download](docs/images/mapa-de-skills.png) | ![Janela de importação por GitHub, Git, ZIP, pasta, SKILL.md ou criação manual](docs/images/importar.png) |
+
 ## Requisitos
 
 - Windows 11 (também roda em Linux e macOS), Node.js 22.13 ou mais recente (testado com 24.22)
