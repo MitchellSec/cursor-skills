@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-01T12:39:57.832Z",
+        "reason": "user's brief pins Geist (PRODUCT.md Brand Commitments)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-12-01T12:39:57.983Z",
+        "reason": "user's brief pins Geist family (PRODUCT.md Brand Commitments)"
+      }
+    ]
+  }
+}

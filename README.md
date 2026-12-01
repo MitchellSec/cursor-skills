@@ -11,17 +11,17 @@ Contas e sincronização na nuvem (Supabase) estão implementadas, mas **desativ
 
 ## Capturas de tela
 
-As imagens ficam em [`docs/images`](docs/images) e usam Skills de exemplo.
+As imagens ficam em [`docs/images`](docs/images) (servidas pelo site publicado) e usam Skills de exemplo.
 
-![Visão geral: Skills salvas, IAs detectadas e atividade recente](docs/images/visao-geral.png)
+![Visão geral: Skills salvas, IAs detectadas e atividade recente](https://cursor-skills-tau.vercel.app/readme/visao-geral.png)
 
 | Minhas Skills | Detalhe da Skill |
 |---|---|
-| ![Biblioteca com filtros, categorias e status por IA](docs/images/biblioteca.png) | ![Detalhe de uma Skill com classificação, origem e abas](docs/images/detalhe-da-skill.png) |
+| ![Biblioteca com filtros, categorias e status por IA](https://cursor-skills-tau.vercel.app/readme/biblioteca.png) | ![Detalhe de uma Skill com classificação, origem e abas](https://cursor-skills-tau.vercel.app/readme/detalhe-da-skill.png) |
 
 | Skill Map | Importar Skill |
 |---|---|
-| ![Mapa de Skills com pacote para download](docs/images/mapa-de-skills.png) | ![Janela de importação por GitHub, Git, ZIP, pasta, SKILL.md ou criação manual](docs/images/importar.png) |
+| ![Mapa de Skills com pacote para download](https://cursor-skills-tau.vercel.app/readme/mapa-de-skills.png) | ![Janela de importação por GitHub, Git, ZIP, pasta, SKILL.md ou criação manual](https://cursor-skills-tau.vercel.app/readme/importar.png) |
 
 ## Requisitos
 

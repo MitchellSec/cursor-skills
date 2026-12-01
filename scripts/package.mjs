@@ -11,6 +11,9 @@ const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
 execSync(`${npm} run build -w @cursor/web -- --mode vercel --outDir dist-vercel --emptyOutDir`, { cwd: root, stdio: 'inherit', shell: true });
 
+// Imagens do README servidas pelo site publicado (o README aponta para /readme/*.png).
+fs.cpSync(path.join(root, 'docs', 'images'), path.join(out, 'readme'), { recursive: true });
+
 // Pacote do projeto para quem acessa a interface publicada e precisa do agente local.
 const SKIP = /(^|\/)(node_modules|dist|dist-vercel|\.git|\.vercel|\.claude|test-results|playwright-report|\.impeccable)(\/|$)/;
 const files = {};
