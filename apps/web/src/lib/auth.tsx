@@ -8,8 +8,30 @@ import { createClient, type Session, type SupabaseClient, type User } from '@sup
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
+/**
+ * Lido uma vez, antes de o cliente do Supabase consumir o endereço: o link do e-mail de
+ * redefinição de senha traz `type=recovery`; um link vencido traz `error_description`.
+ */
+const startUrl = typeof window === 'undefined' ? '' : window.location.hash + window.location.search;
+export const openedFromRecoveryLink = /(^|[#&?])type=recovery(&|$)/.test(startUrl);
+
+/** Erro que o Supabase põe no endereço quando um link do e-mail falha (vencido, já usado). Limpa o endereço. */
+export function takeAuthErrorFromUrl(): string | null {
+  const params = new URLSearchParams(window.location.hash.slice(1) || window.location.search);
+  const description = params.get('error_description');
+  if (!description) return null;
+  window.history.replaceState(null, '', window.location.pathname);
+  return /expired|invalid/i.test(description) ? 'Esse link expirou ou já foi usado. Peça um novo.' : 'O login não foi concluído. Tente de novo.';
+}
+
 export const supabase: SupabaseClient | null =
-  URL_ && KEY ? createClient(URL_, KEY, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
+  URL_ && KEY
+    ? createClient(URL_, KEY, {
+        // Implicit (igual ao SaveSync): o link do e-mail já traz a sessão, então funciona
+        // aberto em qualquer navegador ou celular, não só no que pediu a conta.
+        auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+      })
+    : null;
 
 export const cloudConfigured = supabase !== null;
 
@@ -32,12 +54,17 @@ const Ctx = createContext<AuthState | null>(null);
 
 /** Mensagens do Supabase em português, sem expor detalhes internos. */
 export function authMessage(err: unknown): string {
-  const m = (err as { message?: string })?.message ?? String(err);
-  if (/invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
-  if (/email not confirmed/i.test(m)) return 'Confirme seu e-mail pelo link que enviamos antes de entrar.';
-  if (/user already registered/i.test(m)) return 'Já existe uma conta com este e-mail. Entre ou recupere a senha.';
-  if (/password should be at least/i.test(m)) return 'A senha precisa ter pelo menos 8 caracteres.';
-  if (/rate limit|too many/i.test(m)) return 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.';
+  const e = err as { message?: string; code?: string; status?: number };
+  const m = e?.message ?? String(err);
+  const code = e?.code ?? '';
+  if (code === 'over_email_send_rate_limit' || /email rate limit/i.test(m)) return 'O limite de e-mails por hora do serviço gratuito foi atingido. Aguarde um pouco e tente de novo.';
+  if (e?.status === 429 || code.includes('rate_limit') || /rate limit|too many/i.test(m)) return 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.';
+  if (code === 'invalid_credentials' || /invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
+  if (code === 'email_not_confirmed' || /email not confirmed/i.test(m)) return 'Confirme seu e-mail pelo link que enviamos antes de entrar.';
+  if (code === 'user_already_exists' || code === 'email_exists' || /already registered/i.test(m)) return 'Já existe uma conta com este e-mail. Entre ou recupere a senha.';
+  if (code === 'email_address_invalid' || /email address .* invalid/i.test(m)) return 'Este endereço de e-mail não é aceito. Confira se está certo.';
+  if (/error sending confirmation email|error sending .*email/i.test(m)) return 'Não foi possível enviar o e-mail de confirmação agora. Tente de novo em alguns minutos.';
+  if (code === 'weak_password' || /password should be at least/i.test(m)) return 'A senha precisa ter pelo menos 8 caracteres.';
   if (/same password|different from the old/i.test(m)) return 'A nova senha precisa ser diferente da atual.';
   if (/provider is not enabled|unsupported provider/i.test(m)) return 'O login com Google ainda não foi ativado no Supabase.';
   if (/failed to fetch|network/i.test(m)) return 'Sem conexão com o serviço de contas. Verifique a internet.';
@@ -47,7 +74,7 @@ export function authMessage(err: unknown): string {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(!supabase);
-  const [recovering, setRecovering] = useState(false);
+  const [recovering, setRecovering] = useState(openedFromRecoveryLink);
 
   useEffect(() => {
     if (!supabase) return;
@@ -88,6 +115,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async signUp(email, password) {
         const { data, error } = await need().auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/entrar?confirmado=1` } });
         if (error) throw new Error(authMessage(error));
+        // O Supabase esconde "já cadastrado" para não revelar contas: devolve um usuário sem identidades.
+        if (data.user && data.user.identities?.length === 0) throw new Error(authMessage({ code: 'user_already_exists' }));
         return { needsConfirmation: !data.session };
       },
       async signOut() {

@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { MailCheck } from 'lucide-react';
 import { BrandMark } from '@/components/AppShell';
 import { Button, ErrorNote, Field, Input } from '@/components/ui';
-import { cloudConfigured, useAuth } from '@/lib/auth';
+import { cloudConfigured, takeAuthErrorFromUrl, useAuth } from '@/lib/auth';
 
 function AuthLayout({ title, description, children, footer }: { title: string; description?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   return (
@@ -35,7 +35,7 @@ export function SignIn() {
   const [params] = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => takeAuthErrorFromUrl());
   const [busy, setBusy] = useState(false);
   if (!cloudConfigured) return <NotConfigured />;
   if (auth.user) return <Navigate to={params.get('voltar') ?? '/'} replace />;
