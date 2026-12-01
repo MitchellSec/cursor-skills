@@ -24,12 +24,50 @@ export function takeAuthErrorFromUrl(): string | null {
   return /expired|invalid/i.test(description) ? 'Esse link expirou ou já foi usado. Peça um novo.' : 'O login não foi concluído. Tente de novo.';
 }
 
+/* "Manter conectado" (igual ao SaveSync): ligado, a sessão fica no localStorage e sobrevive ao
+ * fechar o navegador; desligado, fica no sessionStorage e termina ao fechar. */
+const REMEMBER_KEY = 'cursor:remember';
+function safe<T>(run: () => T, fallback: T): T {
+  try {
+    return run();
+  } catch {
+    return fallback;
+  }
+}
+export function loadRemember(): boolean {
+  return safe(() => localStorage.getItem(REMEMBER_KEY) !== '0', true);
+}
+export function saveRemember(remember: boolean): void {
+  safe(() => localStorage.setItem(REMEMBER_KEY, remember ? '1' : '0'), undefined);
+}
+const sessionStore = {
+  getItem: (k: string) => safe(() => localStorage.getItem(k) ?? sessionStorage.getItem(k), null),
+  setItem: (k: string, v: string) =>
+    safe(() => {
+      const [keep, drop] = loadRemember() ? [localStorage, sessionStorage] : [sessionStorage, localStorage];
+      keep.setItem(k, v);
+      drop.removeItem(k);
+    }, undefined),
+  removeItem: (k: string) =>
+    safe(() => {
+      localStorage.removeItem(k);
+      sessionStorage.removeItem(k);
+    }, undefined),
+};
+
+/** Regra do SaveSync, mais rígida que a padrão do Supabase: 8+ caracteres, com letras e números. */
+export function passwordProblem(password: string): string | null {
+  if (password.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';
+  if (!/[a-zA-Z]/.test(password) || !/\d/.test(password)) return 'Use letras e números na senha.';
+  return null;
+}
+
 export const supabase: SupabaseClient | null =
   URL_ && KEY
     ? createClient(URL_, KEY, {
         // Implicit (igual ao SaveSync): o link do e-mail já traz a sessão, então funciona
         // aberto em qualquer navegador ou celular, não só no que pediu a conta.
-        auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+        auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: sessionStore },
       })
     : null;
 
@@ -41,8 +79,6 @@ interface AuthState {
   user: User | null;
   recovering: boolean;
   signIn(email: string, password: string): Promise<void>;
-  /** Redireciona para o Google; volta para `next` (caminho interno) já com a sessão. */
-  signInWithGoogle(next?: string): Promise<void>;
   signUp(email: string, password: string): Promise<{ needsConfirmation: boolean }>;
   signOut(): Promise<void>;
   sendReset(email: string): Promise<void>;
@@ -64,10 +100,10 @@ export function authMessage(err: unknown): string {
   if (code === 'user_already_exists' || code === 'email_exists' || /already registered/i.test(m)) return 'Já existe uma conta com este e-mail. Entre ou recupere a senha.';
   if (code === 'email_address_invalid' || /email address .* invalid/i.test(m)) return 'Este endereço de e-mail não é aceito. Confira se está certo.';
   if (/error sending confirmation email|error sending .*email/i.test(m)) return 'Não foi possível enviar o e-mail de confirmação agora. Tente de novo em alguns minutos.';
-  if (code === 'weak_password' || /password should be at least/i.test(m)) return 'A senha precisa ter pelo menos 8 caracteres.';
+  if (code === 'weak_password' || /password should be at least/i.test(m)) return 'Essa senha não foi aceita. Use pelo menos 8 caracteres, com letras e números.';
   if (/same password|different from the old/i.test(m)) return 'A nova senha precisa ser diferente da atual.';
-  if (/provider is not enabled|unsupported provider/i.test(m)) return 'O login com Google ainda não foi ativado no Supabase.';
-  if (/failed to fetch|network/i.test(m)) return 'Sem conexão com o serviço de contas. Verifique a internet.';
+
+  if (/failed to fetch|network/i.test(m)) return 'Não foi possível falar com o servidor de contas. Verifique a internet e tente de novo.';
   return m;
 }
 
@@ -101,15 +137,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       recovering,
       async signIn(email, password) {
         const { error } = await need().auth.signInWithPassword({ email, password });
-        if (error) throw new Error(authMessage(error));
-      },
-      async signInWithGoogle(next = '/') {
-        // Só caminhos internos, para o retorno não virar redirecionamento aberto.
-        const path = next.startsWith('/') && !next.startsWith('//') ? next : '/';
-        const { error } = await need().auth.signInWithOAuth({
-          provider: 'google',
-          options: { redirectTo: `${location.origin}${path}`, queryParams: { prompt: 'select_account' } },
-        });
         if (error) throw new Error(authMessage(error));
       },
       async signUp(email, password) {

@@ -488,7 +488,7 @@ export async function buildAgent(config: AgentConfig, opts: { logger?: boolean }
       reply
         .type('text/html; charset=utf-8')
         .header('Set-Cookie', `${SESSION_COOKIE}=${sessionValue}; HttpOnly; SameSite=Strict; Path=/api`)
-        .header('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+        .header('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
         .header('Cache-Control', 'no-store')
         .send(html);
     app.get('/', serveIndex);

@@ -44,7 +44,7 @@ fs.writeFileSync(
             { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
             {
               key: 'Content-Security-Policy',
-              value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' http://127.0.0.1:4317 https://api.github.com https://raw.githubusercontent.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+              value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' http://127.0.0.1:4317 https://api.github.com https://raw.githubusercontent.com https://*.supabase.co wss://*.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
             },
           ],
         },

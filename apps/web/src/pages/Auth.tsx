@@ -1,9 +1,31 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { MailCheck } from 'lucide-react';
+import { Eye, EyeOff, MailCheck } from 'lucide-react';
 import { BrandMark } from '@/components/AppShell';
 import { Button, ErrorNote, Field, Input } from '@/components/ui';
-import { cloudConfigured, takeAuthErrorFromUrl, useAuth } from '@/lib/auth';
+import { cloudConfigured, loadRemember, passwordProblem, saveRemember, takeAuthErrorFromUrl, useAuth } from '@/lib/auth';
+
+/** Campo de senha com botão de mostrar/ocultar (igual ao SaveSync). */
+function PasswordInput({ id, value, onChange, autoComplete, autoFocus }: { id: string; value: string; onChange: (v: string) => void; autoComplete: string; autoFocus?: boolean }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="relative">
+      <Input id={id} type={shown ? 'text' : 'password'} autoComplete={autoComplete} required autoFocus={autoFocus} value={value} onChange={(e) => onChange(e.target.value)} className="pr-9" />
+      <button type="button" onClick={() => setShown((v) => !v)} aria-label={shown ? 'Ocultar senha' : 'Mostrar senha'} className="absolute right-1 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded text-muted hover:text-fg">
+        {shown ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+      </button>
+    </div>
+  );
+}
+
+function RememberBox({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex items-center gap-2 text-[0.8125rem] text-muted">
+      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} className="size-3.5 accent-[var(--color-accent,#D97757)]" />
+      Manter conectado neste aparelho
+    </label>
+  );
+}
 
 function AuthLayout({ title, description, children, footer }: { title: string; description?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   return (
@@ -35,12 +57,14 @@ export function SignIn() {
   const [params] = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [remember, setRemember] = useState(loadRemember);
   const [error, setError] = useState<string | null>(() => takeAuthErrorFromUrl());
   const [busy, setBusy] = useState(false);
   if (!cloudConfigured) return <NotConfigured />;
   if (auth.user) return <Navigate to={params.get('voltar') ?? '/'} replace />;
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    saveRemember(remember);
     setBusy(true);
     setError(null);
     try {
@@ -60,7 +84,8 @@ export function SignIn() {
     >
       <form onSubmit={submit} className="space-y-4">
         <Field label="E-mail">{(id) => <Input id={id} type="email" autoComplete="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
-        <Field label="Senha">{(id) => <Input id={id} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
+        <Field label="Senha">{(id) => <PasswordInput id={id} autoComplete="current-password" value={password} onChange={setPassword} />}</Field>
+        <RememberBox value={remember} onChange={setRemember} />
         <ErrorNote error={error} />
         <Button type="submit" variant="primary" loading={busy} className="w-full">Entrar</Button>
         <Link to="/recuperar-senha" className="block text-center text-[0.8125rem] text-muted hover:text-fg">Esqueci minha senha</Link>
@@ -74,6 +99,7 @@ export function SignUp() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [remember, setRemember] = useState(loadRemember);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -82,8 +108,10 @@ export function SignUp() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (password.length < 8) return setError('A senha precisa ter pelo menos 8 caracteres.');
-    if (password !== confirm) return setError('As senhas não conferem.');
+    const problem = passwordProblem(password);
+    if (problem) return setError(problem);
+    if (password !== confirm) return setError('As senhas não são iguais.');
+    saveRemember(remember);
     setBusy(true);
     try {
       const r = await auth.signUp(email.trim(), password);
@@ -108,8 +136,9 @@ export function SignUp() {
     >
       <form onSubmit={submit} className="space-y-4">
         <Field label="E-mail">{(id) => <Input id={id} type="email" autoComplete="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
-        <Field label="Senha" hint="Pelo menos 8 caracteres.">{(id) => <Input id={id} type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
-        <Field label="Confirmar senha">{(id) => <Input id={id} type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />}</Field>
+        <Field label="Senha" hint="Pelo menos 8 caracteres, com letras e números.">{(id) => <PasswordInput id={id} autoComplete="new-password" value={password} onChange={setPassword} />}</Field>
+        <Field label="Repita a senha">{(id) => <PasswordInput id={id} autoComplete="new-password" value={confirm} onChange={setConfirm} />}</Field>
+        <RememberBox value={remember} onChange={setRemember} />
         <ErrorNote error={error} />
         <Button type="submit" variant="primary" loading={busy} className="w-full">Criar conta</Button>
       </form>
@@ -154,6 +183,7 @@ export function ResetPassword() {
   const auth = useAuth();
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   if (!cloudConfigured) return <NotConfigured />;
@@ -165,7 +195,9 @@ export function ResetPassword() {
     );
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (password.length < 8) return setError('A senha precisa ter pelo menos 8 caracteres.');
+    const problem = passwordProblem(password);
+    if (problem) return setError(problem);
+    if (password !== confirm) return setError('As senhas não são iguais.');
     setBusy(true);
     setError(null);
     try {
@@ -180,7 +212,8 @@ export function ResetPassword() {
   return (
     <AuthLayout title="Nova senha" description={auth.user?.email ? `Conta ${auth.user.email}` : undefined}>
       <form onSubmit={submit} className="space-y-4">
-        <Field label="Nova senha" hint="Pelo menos 8 caracteres.">{(id) => <Input id={id} type="password" autoComplete="new-password" required autoFocus value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
+        <Field label="Nova senha" hint="Pelo menos 8 caracteres, com letras e números.">{(id) => <PasswordInput id={id} autoComplete="new-password" autoFocus value={password} onChange={setPassword} />}</Field>
+        <Field label="Repita a senha">{(id) => <PasswordInput id={id} autoComplete="new-password" value={confirm} onChange={setConfirm} />}</Field>
         <ErrorNote error={error} />
         <Button type="submit" variant="primary" loading={busy} className="w-full">Salvar nova senha</Button>
       </form>
