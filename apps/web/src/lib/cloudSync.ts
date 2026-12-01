@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { api } from './api';
+import { api, resolveMode } from './api';
 import type { FileEntry, SkillPlatformLink, SkillVersion } from './types';
 
 /*
@@ -77,6 +77,12 @@ function toBase64(buf: ArrayBuffer): string {
 }
 
 async function localBlob(hash: string): Promise<ArrayBuffer> {
+  if ((await resolveMode()) === 'browser') {
+    // Sem agente (celular, outro computador): os arquivos estão no IndexedDB deste navegador.
+    const { localBlob: fromBrowser } = await import('./browser/sync');
+    const b = await fromBrowser(hash);
+    return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+  }
   const base = (import.meta.env.VITE_AGENT_URL as string | undefined)?.replace(/\/$/, '') ?? '';
   const token = localStorage.getItem('cursor-agent-token');
   const res = await fetch(`${base}/api/blobs/${hash}`, { credentials: 'same-origin', headers: base && token ? { Authorization: `Bearer ${token}` } : {} });
@@ -250,4 +256,13 @@ export function lastSync(): { at: string; usageBytes: number } | null {
   } catch {
     return null;
   }
+}
+
+let inFlight: Promise<SyncReport> | null = null;
+/** Uma sincronização por vez: chamadas simultâneas (automática e botão) recebem o mesmo resultado. */
+export function runSync(sb: SupabaseClient, userId: string, progress?: Progress): Promise<SyncReport> {
+  inFlight ??= syncNow(sb, userId, progress).finally(() => {
+    inFlight = null;
+  });
+  return inFlight;
 }

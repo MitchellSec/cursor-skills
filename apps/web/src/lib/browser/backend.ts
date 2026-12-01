@@ -5,6 +5,7 @@ import { buildBundle, estimateBundleBytes, type BundleFormat, type BundleSkill }
 import { findDuplicates, recommendForTask, type SimilarityDoc } from '@cursor/ai-engine/similarity';
 import { parseSkillMd, serializeSkillMd } from '@cursor/skill-engine/frontmatter';
 import { blobs, kv, persistStorage } from './store';
+import { syncMerge, syncMissing, syncState, type SyncLibrary } from './sync';
 import {
   adapt,
   analyze,
@@ -41,6 +42,8 @@ interface Stored extends Omit<Skill, 'files' | 'installations'> {
 interface Library {
   skills: Record<string, Stored>;
   deletions: string[];
+  /** Quando cada exclusão aconteceu, para a sincronização levar aos outros dispositivos. */
+  deletedAt?: Record<string, string>;
 }
 interface HistoryRow {
   id: number;
@@ -309,6 +312,7 @@ async function route(method: string, rawPath: string, body?: unknown): Promise<u
     if (method === 'DELETE') {
       delete l.skills[s.id];
       l.deletions.push(s.id);
+      (l.deletedAt ??= {})[s.id] = now();
       await save();
       await log('delete', `${s.name} excluída da biblioteca`);
       return undefined;
@@ -518,6 +522,18 @@ async function route(method: string, rawPath: string, body?: unknown): Promise<u
 
   /* Projetos e roteador exigem o agente */
   if (method === 'GET' && (path === '/projects' || path === '/profiles' || path === '/router/events')) return [];
+  /* Sincronização com a nuvem (mesmo contrato do agente) */
+  if (method === 'GET' && path === '/sync/state') return syncState(l as unknown as SyncLibrary);
+  if (method === 'POST' && path === '/sync/missing') return { missing: await syncMissing(Array.isArray(b.hashes) ? (b.hashes as string[]) : []) };
+  if (method === 'POST' && path === '/sync/merge') {
+    const report = await syncMerge(l as unknown as SyncLibrary, b as never);
+    await save();
+    if (report.added.length || report.updated.length || report.removed.length) {
+      await log('sync', `Sincronização: ${report.added.length} nova(s), ${report.updated.length} atualizada(s), ${report.removed.length} removida(s)`);
+    }
+    return report;
+  }
+
   if (path.startsWith('/projects') || path.startsWith('/profiles') || path.startsWith('/router') || path.startsWith('/sync') || path.startsWith('/blobs')) throw new BackendError(409, NEEDS_AGENT);
 
   /* Configurações */

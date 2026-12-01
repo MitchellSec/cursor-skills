@@ -10,6 +10,7 @@ import { isRemoteUi } from '@/lib/api';
 import { useMode } from '@/lib/queries';
 import { Dot, Kbd } from './ui';
 import { useImport } from './ImportDialog';
+import { useAutoSync } from '@/lib/autoSync';
 
 const NAV = [
   { to: '/', label: 'Visão geral', icon: LayoutGrid, end: true },
@@ -281,6 +282,7 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
 /* ------------------------------------ Shell ----------------------------------- */
 
 export function AppShell({ children }: { children?: ReactNode }) {
+  useAutoSync();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const openImport = useImport();

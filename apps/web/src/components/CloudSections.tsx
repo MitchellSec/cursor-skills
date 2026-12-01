@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CloudUpload, LogOut, RefreshCw, Trash2 } from 'lucide-react';
 import { cloudConfigured, supabase, useAuth } from '@/lib/auth';
-import { FREE_STORAGE_BYTES, lastSync, syncNow, type SyncReport } from '@/lib/cloudSync';
+import { FREE_STORAGE_BYTES, lastSync, runSync, type SyncReport } from '@/lib/cloudSync';
 import { invalidateLibrary } from '@/lib/queries';
 import { bytes, relativeTime } from '@/lib/format';
 import { Button, Dialog, Dot, ErrorNote, Field, Input, useToast } from './ui';
@@ -76,7 +76,7 @@ export function SyncSection() {
   const [report, setReport] = useState<SyncReport | null>(null);
   const prev = lastSync();
   const sync = useMutation({
-    mutationFn: () => syncNow(supabase!, auth.user!.id, setProgress),
+    mutationFn: () => runSync(supabase!, auth.user!.id, setProgress),
     onSuccess: (r) => {
       setReport(r);
       setProgress('');
