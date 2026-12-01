@@ -12,7 +12,7 @@ Definido pelo briefing do usuário: monorepo npm workspaces. Interface React + T
 
 ## Users
 
-Desenvolvedores que usam várias ferramentas de IA para programar (Claude Code, OpenAI Codex, Gemini CLI, GitHub Copilot) e querem guardar, organizar e reutilizar suas Skills sem reconfigurar cada ferramenta a cada projeto. Usuário principal: desenvolvedor individual em Windows 11 com 16 GB de RAM.
+Desenvolvedores que usam várias ferramentas de IA para programar (Claude Code, OpenAI Codex, Gemini CLI, GitHub Copilot) e querem guardar, organizar e reutilizar suas Skills sem reconfigurar cada ferramenta a cada projeto. Usuário principal: desenvolvedor individual em um computador comum com Windows 11.
 
 ## Product Purpose
 
@@ -40,7 +40,7 @@ Nome: Cursor (subtítulo "Gerenciador Universal de Skills"). Mini IA: Cursor Int
 
 ## Evidence on Hand
 
-Skills reais instaladas na máquina do usuário (ex.: Impeccable em `~/.claude/skills/impeccable`). Não existem números de downloads, avaliações ou depoimentos; nada disso pode ser inventado.
+Skills públicas reais (ex.: Impeccable) podem ser usadas para testar importação e instalação. Não existem números de downloads, avaliações ou depoimentos; nada disso pode ser inventado.
 
 ## Product Principles
 

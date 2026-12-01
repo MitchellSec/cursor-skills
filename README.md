@@ -1,35 +1,122 @@
-# Cursor — Gerenciador Universal de Skills
+<div align="center">
 
-Guarde, organize, adapte e instale **Skills** (pastas com `SKILL.md`) para Claude Code, OpenAI Codex, Gemini CLI e GitHub Copilot a partir de uma biblioteca única. A organização é feita pela **Cursor Intelligence**, uma IA local (Ollama) que não usa APIs pagas nem tokens do Claude.
+<img src="apps/web/public/favicon.svg" width="96" alt="Logo do Cursor" />
 
-Funciona 100% local, sem conta e sem nuvem. A Cursor Intelligence se configura sozinha: o agente inicia o Ollama, baixa o modelo que faltar e organiza as Skills pendentes em segundo plano (piloto automático, desligável).
+# Cursor
 
-Contas e sincronização na nuvem (Supabase) estão implementadas, mas **desativadas por enquanto** (uso individual). Para reativar, descomente as duas linhas de `apps/web/.env` e gere o build de novo.
+**Gerenciador Universal de Skills**
 
-- Interface publicada: https://cursor-skills-tau.vercel.app (conversa com o agente local do seu computador)
-- No Windows, a instalação mais simples é extrair o projeto e dar dois cliques em `instalar.cmd`: ele instala o Ollama (se faltar), as dependências, gera a interface e ativa o início automático com o Windows.
+Guarde, organize, adapte e instale Skills para Claude Code, OpenAI Codex, Gemini CLI e GitHub Copilot<br/>
+a partir de uma biblioteca única, com uma IA local que não gasta tokens.
 
-## Capturas de tela
+<br/>
 
-As imagens ficam em [`docs/images`](docs/images) (servidas pelo site publicado) e usam Skills de exemplo.
+![Node.js](https://img.shields.io/badge/Node.js-22.13+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+<br/>
+![Fastify](https://img.shields.io/badge/Fastify-000000?style=for-the-badge&logo=fastify&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama-qwen2.5:3b-D97757?style=for-the-badge&logo=ollama&logoColor=white)
+![Windows 11](https://img.shields.io/badge/Windows_11-0078D4?style=for-the-badge&logo=windows11&logoColor=white)
 
-![Visão geral: Skills salvas, IAs detectadas e atividade recente](https://cursor-skills-tau.vercel.app/readme/visao-geral.png)
+<br/>
+
+[**🌐 Abrir interface**](https://cursor-skills-tau.vercel.app) &nbsp;·&nbsp;
+[**⚡ Instalar**](#-instalação-rápida) &nbsp;·&nbsp;
+[**🏗️ Arquitetura**](docs/ARCHITECTURE.md)
+
+<br/>
+
+<img src="docs/images/visao-geral.png" alt="Visão geral: Skills salvas, IAs detectadas e atividade recente" width="100%" />
+
+</div>
+
+<br/>
+
+## 🤖 Uma biblioteca, quatro IAs
+
+<div align="center">
+
+| <img src="https://cdn.simpleicons.org/claude/D97757" width="36"/><br/>**Claude Code** | <img src="https://github.com/openai.png?size=72" width="36"/><br/>**OpenAI Codex** | <img src="https://cdn.simpleicons.org/googlegemini/8E75B2" width="36"/><br/>**Gemini CLI** | <img src="https://cdn.simpleicons.org/githubcopilot/A1A1AA" width="36"/><br/>**GitHub Copilot** |
+|:---:|:---:|:---:|:---:|
+| `~/.claude/skills` | `~/.agents/skills` | `~/.gemini/skills` | `~/.copilot/skills` |
+
+Todas seguem o padrão aberto [Agent Skills](https://agentskills.io/specification). Outras plataformas podem ser adicionadas pela interface.
+
+</div>
+
+## ✨ Destaques
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 📥 Importação de qualquer lugar
+GitHub (repositório, pasta ou arquivo), Git, ZIP, pasta local, `SKILL.md` avulso ou criação manual. Antes de salvar, valida a estrutura e mostra riscos, dependências e duplicatas.
+
+</td>
+<td width="50%" valign="top">
+
+### 🎯 Salvar por IA
+Escolha em quais IAs usar cada Skill e veja a compatibilidade e as alterações antes de aplicar. O original nunca é alterado: as adaptações são cópias derivadas.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🧠 Cursor Intelligence
+Classificação, resumo, tags e recomendações com o Ollama rodando no seu computador. Sem APIs pagas e sem tokens. Sem o Ollama, um classificador por regras assume.
+
+</td>
+<td valign="top">
+
+### 🧭 Smart Skill Router
+Modos manual, assistido e automático por projeto. Mantém `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` e as instruções do Copilot atualizados e registra quais Skills foram realmente usadas.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 📦 Instalação segura
+Instala nas pastas oficiais de cada IA, pessoais ou do projeto. Faz backup antes de substituir, e a remoção só toca no que o Cursor instalou.
+
+</td>
+<td valign="top">
+
+### 📝 Editor com histórico
+Visualização do Markdown, edição de qualquer arquivo, uma versão nova a cada salvamento, comparação entre versões e restauração.
+
+</td>
+</tr>
+</table>
+
+## 🖼️ Capturas de tela
 
 | Minhas Skills | Detalhe da Skill |
-|---|---|
-| ![Biblioteca com filtros, categorias e status por IA](https://cursor-skills-tau.vercel.app/readme/biblioteca.png) | ![Detalhe de uma Skill com classificação, origem e abas](https://cursor-skills-tau.vercel.app/readme/detalhe-da-skill.png) |
+|:---:|:---:|
+| <img src="docs/images/biblioteca.png" alt="Biblioteca com filtros, categorias e status por IA" /> | <img src="docs/images/detalhe-da-skill.png" alt="Detalhe de uma Skill com classificação, origem e abas" /> |
+| **Skill Map** | **Importar Skill** |
+| <img src="docs/images/mapa-de-skills.png" alt="Mapa de Skills com pacote para download" /> | <img src="docs/images/importar.png" alt="Janela de importação por GitHub, Git, ZIP, pasta, SKILL.md ou criação manual" /> |
 
-| Skill Map | Importar Skill |
-|---|---|
-| ![Mapa de Skills com pacote para download](https://cursor-skills-tau.vercel.app/readme/mapa-de-skills.png) | ![Janela de importação por GitHub, Git, ZIP, pasta, SKILL.md ou criação manual](https://cursor-skills-tau.vercel.app/readme/importar.png) |
+<sub>As capturas usam Skills de exemplo.</sub>
 
-## Requisitos
+## 🧩 Princípios
 
-- Windows 11 (também roda em Linux e macOS), Node.js 22.13 ou mais recente (testado com 24.22)
-- Git (só para importar repositórios Git que não são do GitHub)
-- Opcional: [Ollama](https://ollama.com) com `qwen2.5:3b` (cerca de 2 GB). Sem ele, o classificador por regras assume.
+> **1. O original é sagrado.** Toda adaptação é uma cópia derivada, visível e reversível.<br/>
+> **2. Local primeiro.** Tudo funciona sem conta, sem nuvem e sem IA.<br/>
+> **3. Nada acontece em silêncio.** Alterações, riscos e limitações aparecem antes de serem aplicados.<br/>
+> **4. Recomendado não é comprovado.** A interface diferencia sugestões de uso real.
 
-## Como usar
+## ⚡ Instalação rápida
+
+**No Windows, com dois cliques:** extraia o projeto e abra o `instalar.cmd`. Ele instala o Ollama (se faltar) e as dependências, gera a interface e ativa o início automático com o Windows.
+
+**Pelo terminal:**
 
 ```powershell
 npm install
@@ -37,28 +124,32 @@ npm run build
 npm start
 ```
 
-No PowerShell com execução de scripts desativada (padrão do Windows), use `npm.cmd` no lugar de `npm` (ex.: `npm.cmd start`).
+Depois abra **http://127.0.0.1:4317**. O agente local serve a interface e a API, acessíveis só deste computador.
 
-Abra http://127.0.0.1:4317. O agente local serve a interface e a API no mesmo endereço, só para este computador.
+> [!TIP]
+> Se o PowerShell estiver com a execução de scripts desativada (o padrão do Windows), use `npm.cmd` no lugar de `npm`. Exemplo: `npm.cmd start`.
 
-Desenvolvimento, com recarga automática do agente e da interface (http://localhost:5173):
+**Requisitos:** Windows 11 (também roda em Linux e macOS), Node.js 22.13 ou mais recente e Git, que só é necessário para importar repositórios Git fora do GitHub. O [Ollama](https://ollama.com) com `qwen2.5:3b` (cerca de 2 GB) é opcional.
 
-```powershell
-npm run dev
-```
-
-Outros comandos:
+<details>
+<summary><b>🛠️ Todos os comandos</b></summary>
+<br/>
 
 | Comando | O que faz |
 |---|---|
+| `npm run dev` | Desenvolvimento com recarga automática (http://localhost:5173) |
 | `npm test` | Testes do motor, dos adaptadores, da IA, da API, da sincronização e do roteador (Vitest) |
-| `npm run test:e2e` | Testes de ponta a ponta no Chrome instalado (Playwright, pasta de dados temporária) |
+| `npm run test:e2e` | Testes de ponta a ponta no Chrome instalado (Playwright, com pasta de dados temporária) |
 | `npm run package:vercel` | Gera o build publicado (`apps/web/dist-vercel`) com o pacote de download |
 | `npm run typecheck` | Verificação de tipos de todo o monorepo |
-| `.\scripts\setup-ollama.ps1` | Verifica o Ollama e baixa o modelo (`-Install` instala via winget) |
+| `.\scripts\setup-ollama.ps1` | Verifica o Ollama e baixa o modelo (`-Install` instala pelo winget) |
 | `.\scripts\install-autostart.ps1` | Inicia o agente com o Windows (`-Remove` desfaz) |
 
-## Estrutura
+</details>
+
+<details>
+<summary><b>📁 Estrutura do projeto</b></summary>
+<br/>
 
 ```
 apps/
@@ -74,23 +165,33 @@ tests/                 Testes de integração e de segurança
 docs/                  Arquitetura, segurança e limitações
 ```
 
-`packages/ui` do plano original não foi criado: a interface é o único consumidor dos componentes, que ficam em `apps/web/src/components`.
+</details>
 
-## O que funciona
+<details>
+<summary><b>📋 Tudo o que funciona</b></summary>
+<br/>
 
-- **Importação** por URL do GitHub (repositório, pasta ou arquivo), repositório Git (https), ZIP, pasta local, `SKILL.md` avulso, criação manual e Skills já instaladas nas IAs. Repositórios com várias Skills são separados automaticamente. Antes de salvar: validação da estrutura, metadados, dependências, riscos, duplicatas e visualização dos arquivos.
-- **Salvar por IA**: a janela “Em quais inteligências artificiais deseja utilizar esta Skill?” mostra a compatibilidade de cada plataforma e as alterações que a adaptação faria. O original nunca é alterado; adaptações são cópias derivadas, e plataformas com o mesmo formato reutilizam os mesmos arquivos (armazenamento por hash). Salvar não instala.
-- **Instalação** nos diretórios oficiais de cada IA, pessoal ou por projeto, com backup antes de substituir, marcador próprio e remoção que só toca a pasta instalada pelo Cursor.
-- **Biblioteca**: pesquisa, filtros, ordenação, favoritos, lista e grade, seleção múltipla, edição de metadados, duplicação, exportação ZIP, exclusão com backup, verificação e aplicação de atualizações da origem.
-- **Editor**: visualização do Markdown, edição de qualquer arquivo, nova versão a cada salvamento, histórico, comparação entre versões e restauração.
-- **Cursor Intelligence**: classificação, resumo, tags e subcategorias com Ollama (respostas JSON validadas com Zod), classificador por regras como alternativa, fila com cancelamento e progresso, cache por hash, carregamento sob demanda e descarregamento ao fim da fila, modo econômico, duplicatas e recomendações por tarefa.
-- **Projetos**: detecção de linguagens, frameworks, dependências, Git e IAs; associação de Skills; recomendações por projeto.
+- **Importação** por URL do GitHub (repositório, pasta ou arquivo), repositório Git (https), ZIP, pasta local, `SKILL.md` avulso, criação manual e Skills já instaladas nas IAs. Repositórios com várias Skills são separados automaticamente.
+- **Salvar por IA**: plataformas com o mesmo formato reutilizam os mesmos arquivos (armazenamento por hash). Salvar não instala.
+- **Biblioteca**: pesquisa, filtros, ordenação, favoritos, lista e grade, seleção múltipla, edição de metadados, duplicação, exportação em ZIP, exclusão com backup e atualizações a partir da origem.
+- **Cursor Intelligence**: respostas JSON validadas com Zod, fila com cancelamento e progresso, cache por hash, modo econômico e piloto automático (desligável).
+- **Projetos**: detecção de linguagens, frameworks, dependências, Git e IAs; associação de Skills e recomendações por projeto.
 - **Explorar**: referências verificadas (Impeccable e Frontend Design) e busca pública no GitHub.
-- **Contas**: cadastro com confirmação por e-mail, login, recuperação e troca de senha, encerramento de sessão e exclusão da conta (Supabase Auth). Cada usuário só acessa os próprios dados (RLS).
-- **Sincronização**: incremental, com deduplicação por hash, versões preservadas em conflitos, exclusões propagadas, instalações por dispositivo e aviso de cota. Os tokens da nuvem ficam no navegador; o agente nunca os recebe.
-- **Smart Skill Router**: modos manual, assistido e automático por projeto. Instala as Skills na pasta oficial do projeto, mantém um bloco gerenciado em `CLAUDE.md`/`AGENTS.md`/`GEMINI.md`/`.github/copilot-instructions.md` e, no automático, configura hooks do Claude Code que recomendam Skills a cada pedido e registram as Skills realmente usadas. Perfis reutilizáveis de Skills.
+- **Smart Skill Router**: hooks do Claude Code que recomendam Skills a cada pedido; perfis reutilizáveis de Skills.
 
-## Plataformas
+</details>
+
+<details>
+<summary><b>☁️ Contas e nuvem (desativadas por enquanto)</b></summary>
+<br/>
+
+Contas (Supabase Auth com RLS) e sincronização incremental na nuvem já estão implementadas, mas ficam **desativadas** no uso individual. Para reativar, descomente as duas linhas de `apps/web/.env` e gere o build de novo. Os tokens da nuvem ficam no navegador; o agente nunca os recebe.
+
+</details>
+
+<details>
+<summary><b>📚 Documentação de cada plataforma</b></summary>
+<br/>
 
 | IA | Pasta pessoal | Pasta no projeto | Documentação |
 |---|---|---|---|
@@ -99,6 +200,14 @@ docs/                  Arquitetura, segurança e limitações
 | Gemini CLI | `~/.gemini/skills` | `.gemini/skills` | https://geminicli.com/docs/cli/skills/ |
 | GitHub Copilot | `~/.copilot/skills` | `.github/skills` | https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills |
 
-Todas seguem o padrão aberto [Agent Skills](https://agentskills.io/specification). Plataformas extras podem ser adicionadas pela interface.
+</details>
 
-Detalhes de segurança e limitações estão em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+<br/>
+
+<div align="center">
+
+**[Arquitetura, segurança e limitações →](docs/ARCHITECTURE.md)**
+
+<sub>Feito para quem programa com várias IAs ao mesmo tempo.</sub>
+
+</div>
