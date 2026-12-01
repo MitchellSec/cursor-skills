@@ -15,18 +15,15 @@ execSync(`${npm} run build -w @cursor/web -- --mode vercel --outDir dist-vercel 
 fs.cpSync(path.join(root, 'docs', 'images'), path.join(out, 'readme'), { recursive: true });
 
 // Pacote do projeto para quem acessa a interface publicada e precisa do agente local.
-const SKIP = /(^|\/)(node_modules|dist|dist-vercel|\.git|\.vercel|\.claude|test-results|playwright-report|\.impeccable)(\/|$)/;
+// Só entra o que o Git versiona: arquivos ignorados (.env, .env.vercel, caches, builds) ficam fora.
+const SKIP = /(^|\/)(\.claude|\.impeccable)(\/|$)/;
 const files = {};
-const walk = (dir) => {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const abs = path.join(dir, e.name);
-    const rel = path.relative(root, abs).split(path.sep).join('/');
-    if (SKIP.test(rel) || rel.endsWith('.log') || rel === 'apps/web/.env.local') continue;
-    if (e.isDirectory()) walk(abs);
-    else if (e.isFile()) files[`cursor/${rel}`] = fs.readFileSync(abs);
-  }
-};
-walk(root);
+const tracked = execSync('git ls-files -z', { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
+for (const rel of tracked) {
+  const abs = path.join(root, rel);
+  if (SKIP.test(rel) || !fs.existsSync(abs)) continue;
+  files[`cursor/${rel}`] = fs.readFileSync(abs);
+}
 fs.mkdirSync(path.join(out, 'download'), { recursive: true });
 const zip = zipSync(files, { level: 9 });
 fs.writeFileSync(path.join(out, 'download', 'cursor.zip'), zip);
