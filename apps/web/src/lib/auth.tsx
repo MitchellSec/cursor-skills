@@ -19,6 +19,8 @@ interface AuthState {
   user: User | null;
   recovering: boolean;
   signIn(email: string, password: string): Promise<void>;
+  /** Redireciona para o Google; volta para `next` (caminho interno) já com a sessão. */
+  signInWithGoogle(next?: string): Promise<void>;
   signUp(email: string, password: string): Promise<{ needsConfirmation: boolean }>;
   signOut(): Promise<void>;
   sendReset(email: string): Promise<void>;
@@ -37,6 +39,7 @@ export function authMessage(err: unknown): string {
   if (/password should be at least/i.test(m)) return 'A senha precisa ter pelo menos 8 caracteres.';
   if (/rate limit|too many/i.test(m)) return 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.';
   if (/same password|different from the old/i.test(m)) return 'A nova senha precisa ser diferente da atual.';
+  if (/provider is not enabled|unsupported provider/i.test(m)) return 'O login com Google ainda não foi ativado no Supabase.';
   if (/failed to fetch|network/i.test(m)) return 'Sem conexão com o serviço de contas. Verifique a internet.';
   return m;
 }
@@ -71,6 +74,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       recovering,
       async signIn(email, password) {
         const { error } = await need().auth.signInWithPassword({ email, password });
+        if (error) throw new Error(authMessage(error));
+      },
+      async signInWithGoogle(next = '/') {
+        // Só caminhos internos, para o retorno não virar redirecionamento aberto.
+        const path = next.startsWith('/') && !next.startsWith('//') ? next : '/';
+        const { error } = await need().auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: `${location.origin}${path}`, queryParams: { prompt: 'select_account' } },
+        });
         if (error) throw new Error(authMessage(error));
       },
       async signUp(email, password) {

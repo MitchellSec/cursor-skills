@@ -1,5 +1,5 @@
 import { zipSync } from 'fflate';
-import { slugify, type ActivityEntry, type AiJob, type AutopilotStatus, type Classification, type FileEntry, type Skill, type SkillPlatformLink, type SkillVersion, type SourceType } from '@cursor/shared';
+import { mergeSkillCopies, slugify, type ActivityEntry, type AiJob, type AutopilotStatus, type Classification, type FileEntry, type Skill, type SkillPlatformLink, type SkillVersion, type SourceType } from '@cursor/shared';
 import { computeRelations, recommendForSelection } from '@cursor/ai-engine/relations';
 import { buildBundle, estimateBundleBytes, type BundleFormat, type BundleSkill } from '@cursor/skill-engine/bundle';
 import { findDuplicates, recommendForTask, type SimilarityDoc } from '@cursor/ai-engine/similarity';
@@ -112,6 +112,7 @@ interface Candidate {
   root: string;
   files: Files;
   analysis: Analysis;
+  variants?: string[];
 }
 interface Staging {
   sourceType: SourceType;
@@ -121,13 +122,19 @@ interface Staging {
 }
 const staging = new Map<string, Staging>();
 
-async function stage(files: Files, sourceType: SourceType, sourceUrl: string | null, repository: string | null, fallbackName: string) {
-  const roots = findSkillRoots(files);
-  if (!roots.length) throw new BackendError(422, 'Nenhum arquivo SKILL.md foi encontrado nesta origem');
-  const candidates: Candidate[] = roots.map((root) => {
+/** Skills da origem, com as cópias da mesma Skill (uma pasta por IA) juntas em uma só. */
+function splitCandidates(files: Files, fallbackName: string): Candidate[] {
+  const raw = findSkillRoots(files).map((root) => {
     const f = subtree(files, root);
-    return { root, files: f, analysis: analyze(f, root ? (root.split('/').pop() ?? fallbackName) : fallbackName) };
+    const analysis = analyze(f, root ? (root.split('/').pop() ?? fallbackName) : fallbackName);
+    return { root, files: f, analysis, name: analysis.name };
   });
+  return mergeSkillCopies(raw).map(({ root, files: f, analysis, variants }) => ({ root, files: f, analysis, variants }));
+}
+
+async function stage(files: Files, sourceType: SourceType, sourceUrl: string | null, repository: string | null, fallbackName: string) {
+  const candidates = splitCandidates(files, fallbackName);
+  if (!candidates.length) throw new BackendError(422, 'Nenhum arquivo SKILL.md foi encontrado nesta origem');
   const id = uuid();
   staging.set(id, { sourceType, sourceUrl, repository, candidates });
   const l = await lib();
@@ -160,6 +167,7 @@ async function stage(files: Files, sourceType: SourceType, sourceUrl: string | n
           risks: risk.findings,
           duplicateOf: same ? { id: same.id, name: same.name, kind: 'identical' } : sameName ? { id: sameName.id, name: sameName.name, kind: 'same-name' } : null,
           compat: Object.fromEntries(PLATFORMS.map((p) => [p.id, checkCompat(c.files, p.id)])),
+          variants: c.variants ?? [],
         };
       }),
     ),
@@ -388,8 +396,10 @@ async function route(method: string, rawPath: string, body?: unknown): Promise<u
     const s = await getStored(r[1]!);
     if (s.sourceType !== 'github' || !s.sourceUrl) return { available: false, reason: 'Só Skills do GitHub verificam atualização no modo navegador' };
     const dl = await downloadGitHub(s.sourceUrl);
-    const roots = findSkillRoots(dl.files);
-    const files = roots.length === 1 ? subtree(dl.files, roots[0]!) : dl.files;
+    const cands = splitCandidates(dl.files, s.slug);
+    const match = cands.find((c) => slugify(c.analysis.name) === s.slug) ?? (cands.length === 1 ? cands[0] : undefined);
+    if (!match) return { available: false, reason: 'A Skill não foi encontrada na origem' };
+    const files = match.files;
     const hash = await contentHashOf(await manifestOf(files));
     if (s.versions.some((v) => v.contentHash === hash)) return { available: false, reason: 'Sem alterações na origem' };
     staging.set(`update:${s.id}`, { sourceType: 'github', sourceUrl: s.sourceUrl, repository: s.repository, candidates: [{ root: '', files, analysis: analyze(files, s.slug) }] });

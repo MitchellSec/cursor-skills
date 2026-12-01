@@ -45,6 +45,8 @@ export interface ImportCandidate {
   risks: RiskFinding[];
   duplicateOf: { id: string; name: string; kind: 'identical' | 'same-name' } | null;
   compat: Record<string, CompatResult>;
+  /** Pastas com cópias da mesma Skill (uma por IA) agrupadas neste item. */
+  variants?: string[];
 }
 
 export interface ImportPreview {

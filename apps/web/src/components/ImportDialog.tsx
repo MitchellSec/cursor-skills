@@ -284,6 +284,11 @@ function CandidateRow({ c, checked, onToggle, onView }: { c: ImportCandidate; ch
             {scripts > 0 && ` · ${plural(scripts, 'script preservado', 'scripts preservados')} (não executados)`}
             {c.license && ` · Licença: ${c.license}`}
           </p>
+          {(c.variants?.length ?? 0) > 0 && (
+            <p className="mt-1 text-2xs text-muted" title={c.variants!.join('\n')}>
+              Mesma Skill em mais {plural(c.variants!.length, 'pasta', 'pastas')} de outras IAs: entra na biblioteca uma vez só.
+            </p>
+          )}
           {(c.validation.errors.length > 0 || c.validation.warnings.length > 0 || c.risks.length > 0) && (
             <ul className="mt-2 space-y-1 text-[0.8125rem]">
               {c.validation.errors.map((e) => (

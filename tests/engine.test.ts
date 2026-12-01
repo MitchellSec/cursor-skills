@@ -92,6 +92,21 @@ describe('análise de Skills', () => {
     expect(findSkillRoots(files).sort()).toEqual(['skills/a', 'skills/b']);
     expect(splitSkills(files, 'repo').map((c) => c.analysis.name).sort()).toEqual(['a', 'b']);
   });
+
+  it('junta as cópias da mesma Skill em pastas de várias IAs e ignora fixtures de teste', () => {
+    const files = fm({
+      '.claude/skills/impeccable/SKILL.md': md('impeccable', 'Design'),
+      '.cursor/skills/impeccable/SKILL.md': md('impeccable', 'Design'),
+      '.gemini/skills/impeccable/SKILL.md': md('impeccable', 'Design'),
+      '.agents/skills/impeccable/SKILL.md': md('impeccable', 'Design'),
+      'plugin/skills/impeccable/SKILL.md': md('impeccable', 'Design'),
+      'tests/oracle/.claude/skills/audit/SKILL.md': md('audit', 'Fixture'),
+    });
+    const out = splitSkills(files, 'impeccable');
+    expect(out.map((c) => c.analysis.name)).toEqual(['impeccable']);
+    expect(out[0]!.root).toBe('.agents/skills/impeccable');
+    expect(out[0]!.variants).toHaveLength(4);
+  });
 });
 
 describe('riscos', () => {

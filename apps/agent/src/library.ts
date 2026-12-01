@@ -83,6 +83,8 @@ export interface ImportPreview {
     risks: RiskFinding[];
     duplicateOf: { id: string; name: string; kind: 'identical' | 'same-name' } | null;
     compat: Record<string, CompatResult>;
+    /** Pastas com cópias da mesma Skill (uma por IA) agrupadas neste item. */
+    variants: string[];
   }[];
 }
 
@@ -291,6 +293,7 @@ export class Library {
           risks: risk.findings,
           duplicateOf: same ? { ...same, kind: 'identical' as const } : sameName ? { ...sameName, kind: 'same-name' as const } : null,
           compat: Object.fromEntries(adapters.map((a) => [a.id, a.check(c.files)])),
+          variants: c.variants,
         };
       }),
     };

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import type { FileEntry } from '@cursor/shared';
+import { mergeSkillCopies, type FileEntry } from '@cursor/shared';
 import { DEFAULT_LIMITS, isIgnoredPath, LimitError, subtree, type FileMap, type Limits } from './archive.ts';
 import { fmString, fmStringList, parseSkillMd } from './frontmatter.ts';
 import { normalizeRelPath } from './paths.ts';
@@ -188,13 +188,20 @@ export interface SkillCandidate {
   root: string;
   files: FileMap;
   analysis: SkillAnalysis;
+  /** Outras pastas da origem com cópias da mesma Skill (uma por IA), agrupadas nesta. */
+  variants: string[];
 }
 
-/** Separa um conjunto de arquivos (repositório, ZIP) nas Skills que ele contém. */
+/**
+ * Separa um conjunto de arquivos (repositório, ZIP) nas Skills que ele contém.
+ * Cópias da mesma Skill em pastas de várias IAs viram um único candidato.
+ */
 export function splitSkills(all: FileMap, fallbackName: string): SkillCandidate[] {
-  return findSkillRoots(all).map((root) => {
+  const raw = findSkillRoots(all).map((root) => {
     const files = subtree(all, root);
     const name = root ? (root.split('/').pop() ?? fallbackName) : fallbackName;
-    return { root, files, analysis: analyzeSkill(files, name) };
+    const analysis = analyzeSkill(files, name);
+    return { root, files, analysis, name: analysis.name };
   });
+  return mergeSkillCopies(raw).map(({ name: _n, ...c }) => c);
 }

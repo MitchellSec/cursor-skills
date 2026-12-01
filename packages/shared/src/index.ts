@@ -344,3 +344,51 @@ export function slugify(input: string): string {
     .slice(0, 64)
     .replace(/-+$/g, '');
 }
+
+/* ------------------------------------------------------------------ */
+/* Agrupamento de cópias da mesma Skill dentro de uma origem           */
+/* ------------------------------------------------------------------ */
+
+/** Pastas de teste/exemplo: Skills ali dentro são fixtures, não a Skill do repositório. */
+const FIXTURE_SEGMENT = /^(tests?|__tests__|spec|fixtures?|__fixtures__|examples?|samples?)$/i;
+
+function isFixtureRoot(root: string): boolean {
+  return root.split('/').some((seg) => FIXTURE_SEGMENT.test(seg));
+}
+
+/**
+ * Preferência da cópia "principal" quando uma origem traz a mesma Skill várias vezes
+ * (ex.: .claude/skills/x, .cursor/skills/x, .gemini/skills/x...). Menor = melhor.
+ */
+function rootRank(root: string): number {
+  if (root === '') return 0;
+  const top = root.split('/')[0]!;
+  if (top === 'skills' || top === 'source' || top === 'src') return 1;
+  if (top === '.agents' || top === '.agent') return 2;
+  if (top === '.claude') return 3;
+  if (top === 'plugin') return 4;
+  if (!top.startsWith('.')) return 5;
+  return 6;
+}
+
+/**
+ * Junta as cópias da mesma Skill (mesmo nome) que uma origem traz em várias pastas,
+ * uma por IA, e devolve só uma por nome. Pastas de teste/exemplo são ignoradas quando
+ * existe alguma Skill fora delas. `variants` lista as pastas das cópias deixadas de lado.
+ */
+export function mergeSkillCopies<T extends { root: string; name: string }>(cands: T[]): (T & { variants: string[] })[] {
+  const real = cands.filter((c) => !isFixtureRoot(c.root));
+  const pool = real.length ? real : cands;
+  const groups = new Map<string, T[]>();
+  for (const c of pool) {
+    const key = slugify(c.name) || c.root;
+    const g = groups.get(key);
+    if (g) g.push(c);
+    else groups.set(key, [c]);
+  }
+  return [...groups.values()].map((g) => {
+    const sorted = [...g].sort((a, b) => rootRank(a.root) - rootRank(b.root) || a.root.length - b.root.length || a.root.localeCompare(b.root));
+    const [main, ...rest] = sorted;
+    return { ...main!, variants: rest.map((r) => r.root) };
+  });
+}
