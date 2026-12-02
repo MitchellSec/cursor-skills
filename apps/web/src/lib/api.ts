@@ -34,18 +34,35 @@ let currentMode: BackendMode = isRemoteUi ? 'browser' : 'agent';
 export function resolveMode(): Promise<BackendMode> {
   if (!isRemoteUi) return Promise.resolve('agent');
   modePromise ??= (async () => {
-    const t = agentToken();
-    if (!t) return (currentMode = 'browser');
-    try {
+    const ok = async (t: string) => {
       const res = await fetch(`${AGENT_URL}/api/status`, { headers: { Authorization: `Bearer ${t}` }, signal: AbortSignal.timeout(2500) });
-      return (currentMode = res.ok ? 'agent' : 'browser');
+      return res.ok;
+    };
+    try {
+      const saved = agentToken();
+      if (saved && (await ok(saved))) return (currentMode = 'agent');
+      // Sem token (ou token antigo): pareia sozinho com o agente rodando neste computador.
+      const res = await fetch(`${AGENT_URL}/api/pair`, { signal: AbortSignal.timeout(2500) });
+      if (res.ok) {
+        const { token } = (await res.json()) as { token?: string };
+        if (token && (await ok(token))) {
+          localStorage.setItem(TOKEN_KEY, token);
+          return (currentMode = 'agent');
+        }
+      }
     } catch {
-      return (currentMode = 'browser');
+      /* agente desligado ou bloqueado pelo navegador */
     }
+    return (currentMode = 'browser');
   })();
   return modePromise;
 }
 export const backendMode = () => currentMode;
+/** Sem agente: verifica de novo (ele pode ter sido ligado depois que a página abriu). */
+export function recheckMode(): Promise<BackendMode> {
+  if (isRemoteUi && currentMode === 'browser') modePromise = null;
+  return resolveMode();
+}
 
 function headers(extra: Record<string, string> = {}): Record<string, string> {
   const h: Record<string, string> = { ...extra };

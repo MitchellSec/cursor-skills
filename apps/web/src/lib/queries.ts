@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { api, resolveMode } from './api';
+import { api, recheckMode } from './api';
 import type {
   AgentSettings,
   AgentStatus,
@@ -47,7 +47,21 @@ export function invalidateLibrary(qc: QueryClient): void {
 
 // Sem refetch ao montar: vários componentes observam o status, e cada montagem dispararia uma nova chamada.
 /** 'agent' quando o agente local está conectado; 'browser' quando o Cursor roda só no navegador. */
-export const useMode = () => useQuery({ queryKey: ['mode'], queryFn: resolveMode, staleTime: Infinity });
+export const useMode = () => {
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: ['mode'],
+    queryFn: async () => {
+      const before = qc.getQueryData<'agent' | 'browser'>(['mode']);
+      const mode = await recheckMode();
+      // O agente acabou de aparecer: recarrega os dados vindos dele.
+      if (before === 'browser' && mode === 'agent') void qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'mode' });
+      return mode;
+    },
+    staleTime: Infinity,
+    refetchInterval: (q) => (q.state.data === 'browser' ? 10_000 : false),
+  });
+};
 export const useStatus = () => useQuery({ queryKey: qk.status, queryFn: () => api.get<AgentStatus>('/status'), refetchInterval: 15_000, retry: false, refetchOnMount: false });
 export const useDashboard = () => useQuery({ queryKey: qk.dashboard, queryFn: () => api.get<DashboardSummary>('/dashboard') });
 export const useSkills = () =>

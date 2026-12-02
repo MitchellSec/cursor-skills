@@ -131,6 +131,12 @@ export async function buildAgent(config: AgentConfig, opts: { logger?: boolean }
     }
     if (req.method === 'OPTIONS') return reply.code(204).send();
     if (req.url === '/api/health') return;
+    // Pareamento automático do site publicado: o navegador garante o cabeçalho Origin, então só a
+    // interface oficial (lista allowedOrigins) consegue ler o token. Processos locais já podem ler o arquivo.
+    if (req.url === '/api/pair' && req.method === 'GET') {
+      if (!origin || selfOrigins.has(origin)) return reply.code(403).send({ error: 'Pareamento só pelo site publicado' });
+      return reply.header('Cache-Control', 'no-store').send({ token: config.token });
+    }
 
     const auth = req.headers.authorization;
     const bearerOk = typeof auth === 'string' && auth.startsWith('Bearer ') && safeEqual(auth.slice(7), config.token);
